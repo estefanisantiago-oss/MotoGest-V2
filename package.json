@@ -18,7 +18,9 @@
     "@angular/platform-browser": "^22.2.0",
     "@angular/router": "^22.2.0",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0"
+    "sass": "^1.108.2",
+    "tslib": "^2.3.0",
+    "vanilla-framework": "^4.62.3"
   },
   "devDependencies": {
     "@angular/build": "^22.2.2",

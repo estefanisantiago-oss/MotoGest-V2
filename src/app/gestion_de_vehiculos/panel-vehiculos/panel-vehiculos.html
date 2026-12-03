@@ -1,0 +1,136 @@
+<div class="pv-pagina">
+<div class="pv-encabezado">
+    <div>
+    <h2>{{ titulo }}</h2>
+    <p>Consulta y administra los vehículos registrados.</p>
+    </div>
+    <button class="p-button--positive" (click)="cambiarForm()">
+      {{ mostrarForm ? 'Cerrar formulario' : '+ Nuevo Vehículo' }}
+    </button>
+  </div>
+
+  <div class="pv-tarjetas">
+    <div class="p-card pv-tarjeta">
+      <p class="pv-numero">{{ totalVehiculos }}</p>
+      <p class="p-text--small">Vehículos registrados</p>
+    </div>
+    <div class="p-card pv-tarjeta">
+      <p class="pv-numero">{{ totalActivos }}</p>
+      <p class="p-text--small">Vehículos activos</p>
+    </div>
+    <div class="p-card pv-tarjeta">
+      <p class="pv-numero">{{ totalInactivos }}</p>
+      <p class="p-text--small">Vehículos inactivos</p>
+    </div>
+  </div>
+
+  @if (mostrarForm) {
+    <div class="p-card pv-formulario">
+      <h3>{{ editandoId !== null ? 'Editar vehículo' : 'Nuevo vehículo' }}</h3>
+      <form (ngSubmit)="guardar()">
+        <div class="pv-form-grid">
+          <div>
+            <label for="placa">Placa</label>
+            <input type="text" id="placa" name="placa" placeholder="ABC-123" [(ngModel)]="nuevo.placa" />
+          </div>
+          <div>
+            <label for="modelo">Modelo</label>
+            <input type="text" id="modelo" name="modelo" placeholder="Italika 150Z" [(ngModel)]="nuevo.modelo" />
+          </div>
+          <div>
+            <label for="color">Color</label>
+            <input type="text" id="color" name="color" placeholder="Rojo" [(ngModel)]="nuevo.color" />
+          </div>
+          <div>
+            <label for="anio">Año</label>
+            <input type="number" id="anio" name="anio" placeholder="2022" [(ngModel)]="nuevo.anio" />
+          </div>
+          <div>
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado" [(ngModel)]="nuevo.estado">
+              <option value="Activo">Activo</option>
+              <option value="Inactivo">Inactivo</option>
+            </select>
+          </div>
+        </div>
+
+        @if (error) {
+          <div class="p-notification--negative">
+            <div class="p-notification__content">
+              <p class="p-notification__message">{{ error }}</p>
+            </div>
+          </div>
+        }
+        <div class="pv-form-botones">
+          <button type="submit" class="p-button--positive">
+            {{ editandoId !== null ? 'Guardar cambios' : 'Guardar' }}
+          </button>
+          <button type="button" class="p-button" (click)="cambiarForm()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <div class="p-card pv-registros">
+    <h3>Registros de vehículos</h3>
+    <p>Consulta y administra la información registrada.</p>
+
+    <div class="pv-buscador">
+<input type="search" name="busqueda" placeholder="Buscar por placa o modelo..."
+        [(ngModel)]="textoBusqueda" (keyup.enter)="buscar()" />
+<button type="button" class="p-button" (click)="buscar()"> Buscar</button>
+    </div>
+
+
+
+    <table class="p-table" aria-label="Lista de vehículos">
+  <thead>
+    <tr>
+      <th>Placa</th>
+      <th>Modelo</th>
+      <th>Color</th>
+      <th>Año</th>
+      <th class="p-table__cell--icon-placeholder">Estado</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    @for (v of vehiculosFiltrados; track v.id) {
+      <tr>
+        <th>{{ v.placa }}</th>
+        <td>{{ v.modelo }}</td>
+        <td>{{ v.color }}</td>
+        <td>{{ v.anio }}</td>
+
+        <td class="p-table__cell--icon-placeholder">
+          @if (v.estado === 'Activo') {
+            <i class="p-icon--success"></i> Activo
+          } @else {
+            <i class="p-icon--error"></i> Inactivo
+          }
+        </td>
+
+        <td>
+          <button class="p-button--base is-dense"
+                  (click)="editar(v)">
+            Editar
+          </button>
+
+          <button class="p-button--negative is-dense"
+                  (click)="eliminar(v.id)">
+            Eliminar
+          </button>
+        </td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="6" class="pv-vacio">
+          No hay vehículos registrados.
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+  </div>
+</div>
