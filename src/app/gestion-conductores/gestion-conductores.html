@@ -1,0 +1,226 @@
+<section aria-label="Estadísticas de conductores">
+  <div class="row">
+    <div class="col-3">
+      <article class="p-card">
+        <div class="p-card__content">
+          <h3>Total de conductores</h3>
+          <p><strong>{{ totalConductores }}</strong></p>
+          <small>Conductores registrados</small>
+        </div>
+      </article>
+    </div>
+
+    <div class="col-3">
+      <article class="p-card">
+        <div class="p-card__content">
+          <h3>Conductores activos</h3>
+          <p><strong>{{ conductoresActivos }}</strong></p>
+          <small>Actualmente activos</small>
+        </div>
+      </article>
+    </div>
+
+    <div class="col-3">
+      <article class="p-card">
+        <div class="p-card__content">
+          <h3>Conductores inactivos</h3>
+          <p><strong>{{ conductoresInactivos }}</strong></p>
+          <small>Actualmente inactivos</small>
+        </div>
+      </article>
+    </div>
+
+    <div class="col-3">
+      <article class="p-card">
+        <div class="p-card__content">
+          <h3>Licencias por vencer</h3>
+          <p><strong>{{ licenciasPorVencer }}</strong></p>
+          <small>Vencen en los próximos 30 días</small>
+        </div>
+      </article> 
+    </div>
+  </div>
+</section>
+
+
+<section class="p-section">
+  <div class="p-section--highlighted">
+    <h2>Directorio de conductores</h2>
+    <p>Busca y administra los conductores registrados en MotoGest.</p>
+    <button type="button" (click)="abrirFormulario()"> + Registrar conductor</button>
+
+    <div>
+      <label for="buscarConductor">Buscar conductor</label>
+      <input type="text" id="buscarConductor" placeholder="Nombre o CURP..." [(ngModel)]="busqueda"/>
+    </div>
+
+    <div>
+      <label>Estado del conductor</label>
+      <div class="filtros">
+        <button type="button" (click)="filtroEstado = 'Todos'"> Todos </button>
+        <button type="button" (click)="filtroEstado = 'Activo'"> Activos </button>
+        <button type="button" (click)="filtroEstado = 'Inactivo'"> Inactivos </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="p-section">
+  <h2>Conductores registrados</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Nombre completo</th>
+        <th>Teléfono</th>
+        <th>CURP</th>
+        <th>Licencia</th>
+        <th>Vencimiento</th>
+        <th>Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+
+      @for (conductor of conductoresFiltrados; track conductor.id) {
+
+        <tr>
+          <td>
+            {{ conductor.nombres }}
+            {{ conductor.apellidoPaterno }}
+            {{ conductor.apellidoMaterno }}
+          </td>
+          <td>{{ conductor.telefono }}</td>
+          <td>{{ conductor.curp }}</td>
+          <td>{{ conductor.numeroLicencia }}</td>
+          <td>{{ conductor.fechaVencimiento }}</td>
+          <td>{{ conductor.estado }}</td>
+        </tr>
+
+      } @empty {
+        <tr>
+          <td colspan="6">
+            No hay conductores registrados.
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>
+
+
+@if (mostrarFormulario) {
+
+  <div class="modal-fondo">
+    <div class="modal-contenido">
+      <h2>Registrar nuevo conductor</h2>
+      <p>Completa los datos para registrar un conductor en MotoGest.</p>
+      <form (ngSubmit)="registrarConductor()">
+        <h3>1. Datos personales</h3>
+
+        <div>
+          <label for="nombres">Nombre(s)</label>
+          <input type="text" id="nombres" name="nombres" [(ngModel)]="nuevoConductor.nombres" required/>
+        </div>
+
+        <div>
+          <label for="apellidoPaterno">Apellido paterno</label>
+          <input type="text" id="apellidoPaterno" name="apellidoPaterno" [(ngModel)]="nuevoConductor.apellidoPaterno" required/>
+        </div>
+
+        <div>
+          <label for="apellidoMaterno">Apellido materno</label>
+          <input type="text" id="apellidoMaterno" name="apellidoMaterno" [(ngModel)]="nuevoConductor.apellidoMaterno" required/>
+        </div>
+
+        <div>
+          <label for="fechaNacimiento">Fecha de nacimiento</label>
+          <input type="date" id="fechaNacimiento" name="fechaNacimiento" [(ngModel)]="nuevoConductor.fechaNacimiento" required/>
+        </div>
+
+        <div>
+          <label for="curp">CURP</label>
+          <input type="text" id="curp" name="curp" maxlength="18" [(ngModel)]="nuevoConductor.curp" required/>
+        </div>
+
+        <div>
+          <label for="sexo">Sexo</label>
+          <select id="sexo" name="sexo" [(ngModel)]="nuevoConductor.sexo" required>
+            <option value="">Seleccionar</option>
+            <option value="Masculino">Masculino</option>
+            <option value="Femenino">Femenino</option>
+          </select>
+        </div>
+
+        <h3>2. Datos de contacto</h3>
+        <div>
+          <label for="telefono">Teléfono</label>
+          <input type="tel" id="telefono" name="telefono" [(ngModel)]="nuevoConductor.telefono" required/>
+        </div>
+
+        <div>
+          <label for="correo">Correo electrónico</label>
+          <input type="email" id="correo" name="correo" [(ngModel)]="nuevoConductor.correo"/>
+        </div>
+
+        <div>
+          <label for="calle">Calle y número</label>
+          <input type="text" id="calle" name="calle" [(ngModel)]="nuevoConductor.calle"/>
+        </div>
+
+        <div>
+          <label for="colonia">Colonia</label>
+          <input type="text" id="colonia" name="colonia" [(ngModel)]="nuevoConductor.colonia"/>
+        </div>
+
+        <div>
+          <label for="codigoPostal">Código postal</label>
+          <input type="text" id="codigoPostal" name="codigoPostal" [(ngModel)]="nuevoConductor.codigoPostal"/>
+        </div>
+
+        <div>
+          <label for="municipio">Municipio</label>
+          <input type="text" id="municipio" name="municipio" [(ngModel)]="nuevoConductor.municipio"/>
+        </div>
+
+        <h3>3. Información del conductor</h3>
+        <div>
+          <label for="numeroLicencia">Número de licencia</label>
+          <input type="text" id="numeroLicencia" name="numeroLicencia" [(ngModel)]="nuevoConductor.numeroLicencia" required/>
+        </div>
+
+        <div>
+          <label for="tipoLicencia">Tipo de licencia</label>
+          <select id="tipoLicencia" name="tipoLicencia" [(ngModel)]="nuevoConductor.tipoLicencia" required>
+            <option value="">Seleccionar</option>
+            <option value="Tipo A">Tipo A</option>
+            <option value="Tipo B">Tipo B</option>
+            <option value="Tipo C">Tipo C</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="fechaExpedicion">Fecha de expedición</label>
+          <input type="date" id="fechaExpedicion" name="fechaExpedicion" [(ngModel)]="nuevoConductor.fechaExpedicion" required/>
+        </div>
+
+        <div>
+          <label for="fechaVencimiento">Fecha de vencimiento</label>
+          <input type="date" id="fechaVencimiento" name="fechaVencimiento" [(ngModel)]="nuevoConductor.fechaVencimiento" required/>
+        </div>
+
+        <div>
+          <label for="estado">Estado del conductor</label>
+          <select id="estado" name="estado" [(ngModel)]="nuevoConductor.estado">
+            <option value="Activo">Activo</option>
+            <option value="Inactivo">Inactivo</option>
+          </select>
+        </div>
+
+        <div class="modal-botones">
+          <button type="button" (click)="cerrarFormulario()"> Cancelar</button>
+          <button type="submit"> Guardar conductor </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
