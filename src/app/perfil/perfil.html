@@ -1,0 +1,137 @@
+<div class="asig-pagina">
+
+    <div class="asig-encabezado">
+        <div>
+            <h1>{{ titulo }}</h1>
+            <p>Administra las asignaciones de vehículos a los conductores.</p>
+        </div>
+
+        <button class="asig-btn asig-btn-principal" (click)="cambiarFormulario()">
+            {{ mostrarForm ? 'Cancelar' : '+ Nueva asignación' }}
+        </button>
+    </div>
+
+    <div class="asig-resumen">
+        <div class="asig-card">
+            <span>Total de asignaciones</span>
+            <h2>{{ totalAsignaciones }}</h2>
+        </div>
+
+        <div class="asig-card">
+            <span>Asignaciones activas</span>
+            <h2>{{ totalActivas }}</h2>
+        </div>
+
+        <div class="asig-card">
+            <span>Asignaciones finalizadas</span>
+            <h2>{{ totalFinalizadas }}</h2>
+        </div>
+    </div>
+
+    @if (mostrarForm) {
+    <div class="asig-panel">
+        <h2>{{ editandoId !== null ? 'Editar asignación' : 'Registrar asignación' }}</h2>
+
+        <form (ngSubmit)="guardar()">
+
+            <div class="asig-form-grid">
+
+                <div class="asig-campo">
+                    <label>Vehículo</label>
+                    <select name="vehiculo" [(ngModel)]="nuevaAsignacion.vehiculoId">
+                        <option [ngValue]="null">Selecciona un vehículo</option>
+                        @for (v of vehiculos; track v.id) {
+                        <option [ngValue]="v.id">{{ v.placa }} - {{ v.modelo }}</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="asig-campo">
+                    <label>Conductor</label>
+                    <select name="conductor" [(ngModel)]="nuevaAsignacion.conductorId">
+                        <option [ngValue]="null">Selecciona un conductor</option>
+                        @for (c of conductores; track c.id) {
+                        <option [ngValue]="c.id">{{ c.nombre }}</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="asig-campo">
+                    <label>Fecha de asignación</label>
+                    <input type="date" name="fecha" [(ngModel)]="nuevaAsignacion.fecha" />
+                </div>
+
+            </div>
+
+            @if (error) {
+            <p class="asig-error">{{ error }}</p>
+            }
+
+            <div class="asig-acciones">
+                <button type="button" class="asig-btn asig-btn-secundario" (click)="cancelar()">
+                    Cancelar
+                </button>
+
+                <button type="submit" class="asig-btn asig-btn-principal">
+                    {{ editandoId !== null ? 'Guardar cambios' : 'Registrar asignación' }}
+                </button>
+            </div>
+
+        </form>
+    </div>
+    }
+
+    <div class="asig-panel">
+        <div class="asig-tabla-encabezado">
+            <h2>Registro de asignaciones</h2>
+
+            <input type="text" placeholder="Buscar vehículo o conductor..." [(ngModel)]="busqueda" name="busqueda" />
+        </div>
+
+        <div class="asig-tabla-contenedor">
+            <table class="asig-tabla">
+                <thead>
+                    <tr>
+                        <th>Vehículo</th>
+                        <th>Conductor</th>
+                        <th>Fecha</th>
+                        <th>Estado</th>
+                        <th>Herramientas</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @for (a of asignacionesFiltradas; track a.id) {
+                    <tr>
+                        <td>{{ a.vehiculo }}</td>
+                        <td>{{ a.conductor }}</td>
+                        <td>{{ a.fecha }}</td>
+                        <td>
+                            <span class="asig-estado" [class.activa]="a.estado === 'Activa'"
+                                [class.finalizada]="a.estado === 'Finalizada'">
+                                {{ a.estado }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="asig-herramientas">
+                                @if (a.estado === 'Activa') {
+                                <button class="asig-btn asig-btn-pequeno" (click)="finalizar(a.id)">
+                                    Finalizar
+                                </button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="5" class="asig-vacio">
+                            No hay asignaciones registradas.
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
