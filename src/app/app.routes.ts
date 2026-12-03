@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { PanelVehiculos } from './gestion_de_vehiculos/panel-vehiculos/panel-vehiculos';
-import { Perfil } from './perfil/perfil';
+import { Asignaciones } from './asignaciones/asignaciones';
 export const routes: Routes = [
   {
     path: '',
@@ -8,7 +8,7 @@ export const routes: Routes = [
   },
   
   {
-    path: 'perfil',
-    component: Perfil
-  }
+    path: 'asignaciones',
+    component: Asignaciones
+  },
 ];

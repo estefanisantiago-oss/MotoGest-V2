@@ -23,12 +23,12 @@ interface Asignacion {
 }
 
 @Component({
-  selector: 'app-perfil',
+  selector: 'app-asignaciones',
   imports: [FormsModule],
-  templateUrl: './perfil.html',
-  styleUrl: './perfil.css'
+  templateUrl: './asignaciones.html',
+  styleUrl: './asignaciones.css'
 })
-export class Perfil {
+export class Asignaciones {
 
   titulo = 'Asignación de Vehículos';
 
