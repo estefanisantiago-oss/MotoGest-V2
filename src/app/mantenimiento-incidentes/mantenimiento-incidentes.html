@@ -1,0 +1,312 @@
+<div class="contenedor">
+  <!-- Encabezado -->
+
+  <header class="encabezado">
+    <h1>Mantenimiento e incidentes</h1>
+    <p>MotoGest · Control de servicios vehiculares</p>
+  </header>
+
+  <!-- Resumen de registros -->
+
+  <section class="indicadores">
+    <article class="tarjeta indicador">
+      <h3>Vehículos</h3>
+      <strong>{{ vehiculos.length }}</strong>
+      <p>Unidades disponibles</p>
+    </article>
+
+    <article class="tarjeta indicador">
+      <h3>Mantenimientos</h3>
+      <strong>{{ totalMantenimientos }}</strong>
+      <p>Servicios registrados</p>
+    </article>
+
+    <article class="tarjeta indicador">
+      <h3>Incidentes</h3>
+      <strong>{{ totalIncidentes }}</strong>
+      <p>Reportes registrados</p>
+    </article>
+  </section>
+
+  <!-- Menú -->
+
+  <nav class="menu">
+    <button
+      type="button"
+      [class.activo]="seccion === 'Mantenimiento'"
+      (click)="cambiarSeccion('Mantenimiento')"
+    >
+      Mantenimientos
+    </button>
+
+    <button
+      type="button"
+      [class.activo]="seccion === 'Incidente'"
+      (click)="cambiarSeccion('Incidente')"
+    >
+      Incidentes
+    </button>
+  </nav>
+
+  <!-- Tabla de vehículos -->
+
+  <section class="tarjeta">
+    <h2>Vehículos registrados</h2>
+
+    <p>Selecciona el vehículo que necesita atención.</p>
+
+    <label for="busqueda">Buscar vehículo:</label>
+
+    <input
+      id="busqueda"
+      type="search"
+      [(ngModel)]="busqueda"
+      placeholder="Buscar por marca, modelo o placas"
+    />
+
+    <div class="tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>Marca</th>
+            <th>Modelo</th>
+            <th>Placas</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (v of vehiculosFiltrados; track v.id) {
+            <tr>
+              <td>{{ v.marca }}</td>
+              <td>{{ v.modelo }}</td>
+              <td>{{ v.placas }}</td>
+
+              <td>
+                <button type="button" class="boton-secundario" (click)="seleccionarVehiculo(v)">
+                  Seleccionar
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="sin-datos">No se encontraron vehículos.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Registro del servicio o incidente -->
+
+  @if (vehiculoSeleccionado) {
+    <div class="contenido-registro">
+      <section class="tarjeta">
+        <h2>Registrar {{ seccion }}</h2>
+
+        <div class="vehiculo-elegido">
+          <strong>
+            {{ vehiculoSeleccionado.marca }}
+            {{ vehiculoSeleccionado.modelo }}
+          </strong>
+
+          <p>Placas: {{ vehiculoSeleccionado.placas }}</p>
+        </div>
+
+        <form>
+          @if (seccion === 'Mantenimiento') {
+            <label for="servicio">Tipo de servicio:</label>
+
+            <select id="servicio" [(ngModel)]="detalle" name="servicio">
+              <option value="">Selecciona un servicio</option>
+
+              <option>Cambio de aceite</option>
+              <option>Revisión de frenos</option>
+              <option>Cambio de llantas</option>
+              <option>Revisión del motor</option>
+              <option>Servicio eléctrico</option>
+              <option>Mantenimiento preventivo</option>
+              <option>Mantenimiento correctivo</option>
+              <option>Revisión general</option>
+            </select>
+
+            <label for="costo">Costo estimado (MXN):</label>
+
+            <input id="costo" type="number" [(ngModel)]="costo" name="costo" min="0" />
+          } @else {
+            <label for="detalle"> Descripción del incidente: </label>
+
+            <textarea
+              id="detalle"
+              [(ngModel)]="detalle"
+              name="detalle"
+              placeholder="Describe lo sucedido"
+            >
+            </textarea>
+
+            <label for="prioridad">Prioridad:</label>
+
+            <select id="prioridad" [(ngModel)]="prioridad" name="prioridad">
+              <option>Baja</option>
+              <option>Media</option>
+              <option>Alta</option>
+            </select>
+          }
+
+          <label for="fecha">Fecha:</label>
+
+          <input id="fecha" type="date" [(ngModel)]="fecha" name="fecha" />
+
+          <div class="acciones">
+            <button type="button" class="boton-primario" (click)="registrar()">
+              Guardar registro
+            </button>
+
+            <button type="button" class="boton-secundario" (click)="limpiar()">Cancelar</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Vista previa -->
+
+      <aside class="tarjeta vista-previa">
+        <h3>Vista previa</h3>
+
+        <p>
+          <strong>Vehículo:</strong>
+          {{ vehiculoSeleccionado.marca }}
+          {{ vehiculoSeleccionado.modelo }}
+        </p>
+
+        <p>
+          <strong>Placas:</strong>
+          {{ vehiculoSeleccionado.placas }}
+        </p>
+
+        @if (detalle) {
+          <p><strong>Detalle:</strong> {{ detalle }}</p>
+        } @else {
+          <p>Sin información del servicio o incidente.</p>
+        }
+
+        @if (fecha) {
+          <p><strong>Fecha:</strong> {{ fecha }}</p>
+        } @else {
+          <p>Fecha sin seleccionar.</p>
+        }
+
+        @if (seccion === 'Mantenimiento') {
+          <p><strong>Costo:</strong> ${{ costo }} MXN</p>
+        } @else {
+          <p><strong>Prioridad:</strong></p>
+
+          @if (prioridad === 'Alta') {
+            <span class="etiqueta peligro">Alta</span>
+          } @else if (prioridad === 'Media') {
+            <span class="etiqueta pendiente">Media</span>
+          } @else {
+            <span class="etiqueta proceso">Baja</span>
+          }
+        }
+
+        <p><strong>Estado inicial:</strong></p>
+
+        <span class="etiqueta pendiente"> Pendiente </span>
+      </aside>
+    </div>
+  } @else {
+    <section class="aviso">Selecciona un vehículo de la tabla para continuar.</section>
+  }
+
+  <!-- Mensajes de confirmación -->
+
+  @if (enviado) {
+    <p class="mensaje-exito">{{ mensaje }}</p>
+  } @else if (mensaje) {
+    <p class="aviso">{{ mensaje }}</p>
+  }
+
+  <!-- Historial de registros -->
+
+  <section class="tarjeta">
+    @if (seccion === 'Mantenimiento') {
+      <h2>Historial de mantenimientos</h2>
+    } @else {
+      <h2>Historial de incidentes</h2>
+    }
+
+    <div class="tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>Vehículo</th>
+            <th>Placas</th>
+            <th>Detalle</th>
+            <th>Fecha</th>
+
+            @if (seccion === 'Mantenimiento') {
+              <th>Costo</th>
+            } @else {
+              <th>Prioridad</th>
+            }
+
+            <th>Estado</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (r of registrosFiltrados; track r.id) {
+            <tr>
+              <td>{{ r.vehiculo }}</td>
+              <td>{{ r.placas }}</td>
+              <td>{{ r.detalle }}</td>
+              <td>{{ r.fecha }}</td>
+
+              @if (seccion === 'Mantenimiento') {
+                <td>${{ r.costo }}</td>
+              } @else {
+                <td>
+                  @if (r.prioridad === 'Alta') {
+                    <span class="etiqueta peligro"> Alta </span>
+                  } @else if (r.prioridad === 'Media') {
+                    <span class="etiqueta pendiente"> Media </span>
+                  } @else {
+                    <span class="etiqueta proceso"> Baja </span>
+                  }
+                </td>
+              }
+
+              <td>
+                @if (r.estado === 'Pendiente') {
+                  <span class="etiqueta pendiente"> Pendiente </span>
+                } @else if (r.estado === 'En proceso') {
+                  <span class="etiqueta proceso"> En proceso </span>
+                } @else {
+                  <span class="etiqueta completado"> Completado </span>
+                }
+              </td>
+
+              <td>
+                @if (r.estado !== 'Completado') {
+                  <button type="button" class="boton-secundario" (click)="cambiarEstado(r)">
+                    Actualizar
+                  </button>
+                } @else {
+                  <span class="exito">Finalizado</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="sin-datos">No hay registros disponibles.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>MotoGest | Mantenimiento e incidentes</footer>
+</div>
